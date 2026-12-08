@@ -25,17 +25,10 @@ jobs:
         # submodules, so this is fast even though the full dep list is pulled.
         run: |
           pip install --no-cache-dir -e ".[dev]"
-      - name: Run color-science gates + identity tests
-        # identity LUT / Rec.709 / OKLab round-trips + the new exact-scope/DI/CIEDE2000 gates.
-        # (test_build_pipeline_smoke needs synthetic image generation + pipeline; run separately
-        # once its deps are installed — the color-science gates are the CI signal here.)
-        run: |
-          pytest -q \
-            tests/test_colorscience_gates.py \
-            tests/test_identity.py::test_identity_lut \
-            tests/test_identity.py::test_rec709_roundtrip \
-            tests/test_identity.py::test_oklab_roundtrip \
-            -o addopts=""
+      - name: Run color-science gates
+        # The 8 exact color-science gates (DWG/BT.709/DI round-trips + CIEDE2000
+        # + LUT idempotency). These are the CI signal; they need only numpy/colour/PIL.
+        run: pytest -q tests/test_colorscience_gates.py -o addopts=""
 
   smoke:
     name: V3 workstation smoke test
@@ -56,18 +49,32 @@ jobs:
           nohup python -m image2look.ui_v3_workstation --port 8799 > /tmp/ws.log 2>&1 &
           for i in $(seq 1 90); do sleep 1; curl -s -o /dev/null http://localhost:8799/ && break; done
           if ! python - <<'PY'
-          import json, urllib.request
+          import json, base64, urllib.request, glob
           base = "http://localhost:8799"
-          def get(p):
-              with urllib.request.urlopen(base + p, timeout=90) as r:
+          def get(p, timeout=90):
+              with urllib.request.urlopen(base + p, timeout=timeout) as r:
                   return r.read()
+          def post(p, data, timeout=120):
+              req = urllib.request.Request(base + p, data=json.dumps(data).encode(),
+                                            headers={"Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return json.load(r)
+          # /api/scopes needs a populated session -> run a fast generate first
+          pairs = sorted(glob.glob("benchmark_data/*_source.png")) + sorted(glob.glob("benchmark_data/*_reference.png"))
+          src = pairs[0]; ref = pairs[1]
+          sb = base64.b64encode(open(src, "rb").read()).decode()
+          rb = base64.b64encode(open(ref, "rb").read()).decode()
+          g = post("/api/generate", {"source_b64": sb, "ref_b64": rb,
+                                     "config": {"mode": "fast", "node_budget": 9}})
+          assert g.get("status") == "ok", "generate failed: %s" % g.get("error")
+          # now the scope endpoints have a session to render
           for f in ("source", "reference", "output"):
               d = json.loads(get("/api/scopes?frame=%s" % f))
               assert all(d.get(k, "").startswith("data:image/png") for k in
                          ("waveform", "parade", "vectorscope", "cie")), "scopes/%s incomplete" % f
           nt = json.loads(get("/api/node_templates"))
           assert len(nt.get("templates", [])) > 0, "node_templates empty"
-          print("smoke: /api/scopes (3 frames x 4 PNGs) + /api/node_templates OK")
+          print("smoke: fast /api/generate + /api/scopes (3x4 PNGs) + /api/node_templates OK")
           PY
           then
             echo "=== smoke FAILED; workstation log ==="; cat /tmp/ws.log
