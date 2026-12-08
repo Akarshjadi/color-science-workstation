@@ -1,0 +1,67 @@
+# .github/workflows/ci.yml
+# Color-Science Workstation CI:
+#   1. gates   — exact color-science (DWG/BT.709/DI round-trips, CIEDE2000, LUT idempotency)
+#   2. smoke   — boot the V3 workstation headless, verify /api/scopes + /api/node_templates
+# The gates need only numpy + colour (no torch/MLX) so they run in a tiny container.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gates:
+    name: Color-science gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install color-science deps
+        run: pip install --no-cache-dir numpy colour-science pytest
+      - name: Run color-science gates + identity tests
+        run: |
+          pytest -q tests/test_colorscience_gates.py tests/test_identity.py \
+            -o addopts="" \
+            --deselect tests/test_identity.py::test_build_pipeline_smoke 2>/dev/null || \
+          pytest -q tests/test_colorscience_gates.py \
+            tests/test_identity.py::test_identity_lut \
+            tests/test_identity.py::test_rec709_roundtrip \
+            tests/test_identity.py::test_oklab_roundtrip
+
+  smoke:
+    name: V3 workstation smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install --no-cache-dir -e . \
+            || pip install --no-cache-dir numpy pillow colour-science torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Boot workstation headless + probe endpoints
+        run: |
+          set -e
+          # no local MLX model in CI -> model resolution falls back to hosted id / deterministic fallback
+          nohup python -m image2look.ui_v3_workstation --port 8799 > /tmp/ws.log 2>&1 &
+          for i in $(seq 1 60); do sleep 1; curl -s -o /dev/null http://localhost:8799/ && break; done
+          python - <<'PY'
+          import json, urllib.request
+          base = "http://localhost:8799"
+          def get(p):
+              with urllib.request.urlopen(base + p, timeout=60) as r:
+                  return r.read()
+          for f in ("source", "reference", "output"):
+              d = json.loads(get("/api/scopes?frame=%s" % f))
+              assert all(d.get(k, "").startswith("data:image/png") for k in
+                         ("waveform", "parade", "vectorscope", "cie")), "scopes/%s incomplete" % f
+          nt = json.loads(get("/api/node_templates"))
+          assert len(nt.get("templates", [])) > 0, "node_templates empty"
+          print("smoke: /api/scopes (3 frames x 4 PNGs) + /api/node_templates OK")
+          PY

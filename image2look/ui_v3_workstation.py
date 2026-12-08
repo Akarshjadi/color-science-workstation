@@ -163,10 +163,14 @@ def delta_e_map(a_lin: np.ndarray, b_lin: np.ndarray) -> np.ndarray:
         import colour
         a_enc = np.clip(encode_rec709_gamma24(a_lin), 0, 1).astype(np.float64)
         b_enc = np.clip(encode_rec709_gamma24(b_lin), 0, 1).astype(np.float64)
-        a_Lab = colour.XYZ_to_Lab(colour.RGB_to_XYZ(a_enc, colourspace="ITU-R BT.709",
-                                                     illuminant="D65"), illuminant="D65")
-        b_Lab = colour.XYZ_to_Lab(colour.RGB_to_XYZ(b_enc, colourspace="ITU-R BT.709",
-                                                     illuminant="D65"), illuminant="D65")
+        # colour 0.4.7: RGB_to_XYZ uses the colourspace's native illuminant
+        # (do NOT pass an illuminant string — it breaks); XYZ_to_Lab takes the
+        # D65 *chromaticity* array, not "D65".
+        _D65 = np.array([0.3127, 0.329])
+        a_Lab = colour.XYZ_to_Lab(colour.RGB_to_XYZ(a_enc, colourspace="ITU-R BT.709"),
+                                  illuminant=_D65)
+        b_Lab = colour.XYZ_to_Lab(colour.RGB_to_XYZ(b_enc, colourspace="ITU-R BT.709"),
+                                  illuminant=_D65)
         return colour.difference.delta_E_CIE2000(a_Lab, b_Lab)
     except Exception:
         return np.abs(a_ok[..., 0] - b_ok[..., 0]) * 100.0
