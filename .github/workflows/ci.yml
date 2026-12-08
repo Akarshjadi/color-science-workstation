@@ -55,7 +55,7 @@ jobs:
           set -e
           nohup python -m image2look.ui_v3_workstation --port 8799 > /tmp/ws.log 2>&1 &
           for i in $(seq 1 90); do sleep 1; curl -s -o /dev/null http://localhost:8799/ && break; done
-          python - <<'PY'
+          if ! python - <<'PY'
           import json, urllib.request
           base = "http://localhost:8799"
           def get(p):
@@ -69,5 +69,7 @@ jobs:
           assert len(nt.get("templates", [])) > 0, "node_templates empty"
           print("smoke: /api/scopes (3 frames x 4 PNGs) + /api/node_templates OK")
           PY
-        if: failure()
-        run: cat /tmp/ws.log | tail -40
+          then
+            echo "=== smoke FAILED; workstation log ==="; cat /tmp/ws.log
+            exit 1
+          fi
