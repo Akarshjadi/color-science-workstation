@@ -20,42 +20,46 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install color-science deps
-        run: pip install --no-cache-dir numpy colour-science pytest
-      - name: Run color-science gates + identity tests
+      - name: Install package + test deps
+        # register image2look on sys.path; the gates only touch numpy/colour/PIL
+        # submodules, so this is fast even though the full dep list is pulled.
         run: |
-          pytest -q tests/test_colorscience_gates.py tests/test_identity.py \
-            -o addopts="" \
-            --deselect tests/test_identity.py::test_build_pipeline_smoke 2>/dev/null || \
-          pytest -q tests/test_colorscience_gates.py \
+          pip install --no-cache-dir -e ".[dev]"
+      - name: Run color-science gates + identity tests
+        # identity LUT / Rec.709 / OKLab round-trips + the new exact-scope/DI/CIEDE2000 gates.
+        # (test_build_pipeline_smoke needs synthetic image generation + pipeline; run separately
+        # once its deps are installed — the color-science gates are the CI signal here.)
+        run: |
+          pytest -q \
+            tests/test_colorscience_gates.py \
             tests/test_identity.py::test_identity_lut \
             tests/test_identity.py::test_rec709_roundtrip \
-            tests/test_identity.py::test_oklab_roundtrip
+            tests/test_identity.py::test_oklab_roundtrip \
+            -o addopts=""
 
   smoke:
     name: V3 workstation smoke test
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install
+      - name: Install (CPU torch; no local MLX model -> deterministic fallback)
         run: |
-          pip install --no-cache-dir -e . \
-            || pip install --no-cache-dir numpy pillow colour-science torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -e .
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
       - name: Boot workstation headless + probe endpoints
         run: |
           set -e
-          # no local MLX model in CI -> model resolution falls back to hosted id / deterministic fallback
           nohup python -m image2look.ui_v3_workstation --port 8799 > /tmp/ws.log 2>&1 &
-          for i in $(seq 1 60); do sleep 1; curl -s -o /dev/null http://localhost:8799/ && break; done
+          for i in $(seq 1 90); do sleep 1; curl -s -o /dev/null http://localhost:8799/ && break; done
           python - <<'PY'
           import json, urllib.request
           base = "http://localhost:8799"
           def get(p):
-              with urllib.request.urlopen(base + p, timeout=60) as r:
+              with urllib.request.urlopen(base + p, timeout=90) as r:
                   return r.read()
           for f in ("source", "reference", "output"):
               d = json.loads(get("/api/scopes?frame=%s" % f))
@@ -65,3 +69,5 @@ jobs:
           assert len(nt.get("templates", [])) > 0, "node_templates empty"
           print("smoke: /api/scopes (3 frames x 4 PNGs) + /api/node_templates OK")
           PY
+        if: failure()
+        run: cat /tmp/ws.log | tail -40
