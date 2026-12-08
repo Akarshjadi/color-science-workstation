@@ -1,0 +1,13 @@
+numpy>=1.26
+scipy>=1.11
+opencv-python-headless>=4.8
+Pillow>=10.0
+colour-science>=0.4.2
+POT>=0.9
+pydantic>=2.0
+typer>=0.12
+matplotlib>=3.7
+
+[dev]
+pytest>=8.0
+pytest-cov>=5.0

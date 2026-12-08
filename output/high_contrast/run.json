@@ -1,0 +1,53 @@
+{
+  "method": "conditional-sot",
+  "version": "1.0",
+  "seed": 42,
+  "chroma_strength": 0.55,
+  "luminance_strength": 0.1,
+  "neutral_protection": true,
+  "gamut_compression": true,
+  "n_tonal_regions": 8,
+  "n_projections": 256,
+  "n_iterations": 3,
+  "samples_per_region": 5000,
+  "extrapolation": "bounded",
+  "region_luma_bounds": [
+    0.0,
+    0.1861904179350917,
+    0.33397560314409497,
+    0.470704710277933,
+    0.5992659140835452,
+    0.7204019676596345,
+    0.8376668149514268,
+    0.9493524129233195,
+    1.0002406736889802
+  ],
+  "source_space": "rec709-gamma24",
+  "reference_space": "sRGB (assumed)",
+  "output_domain": "rec709-gamma24",
+  "source_hash": "679cde5e38d9042ce98795736963853fef954a8cf81d9bec8d5fdda75db93764",
+  "reference_hash": "19f5057ea7658d72580458de2b7d561242c308558e2d4d4e857e76ecf0906e4a",
+  "created": "2026-12-08T13:45:31.636184",
+  "input_shapes": {
+    "source": [
+      216,
+      384,
+      3
+    ],
+    "reference": [
+      216,
+      384,
+      3
+    ]
+  },
+  "lut_settings": {
+    "resolutions": [
+      33,
+      65
+    ]
+  },
+  "package_versions": {
+    "numpy": "2.5.5",
+    "colour": "0.4.7"
+  }
+}

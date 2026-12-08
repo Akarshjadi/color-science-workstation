@@ -1,0 +1,2 @@
+[console_scripts]
+image2look = image2look.cli:app

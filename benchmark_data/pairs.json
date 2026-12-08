@@ -1,0 +1,42 @@
+{
+  "daylight": {
+    "source": "benchmark_data/daylight_source.png",
+    "reference": "benchmark_data/daylight_reference.png"
+  },
+  "warm_indoor": {
+    "source": "benchmark_data/warm_indoor_source.png",
+    "reference": "benchmark_data/warm_indoor_reference.png"
+  },
+  "night": {
+    "source": "benchmark_data/night_source.png",
+    "reference": "benchmark_data/night_reference.png"
+  },
+  "portrait": {
+    "source": "benchmark_data/portrait_source.png",
+    "reference": "benchmark_data/portrait_reference.png"
+  },
+  "mixed_lighting": {
+    "source": "benchmark_data/mixed_lighting_source.png",
+    "reference": "benchmark_data/mixed_lighting_reference.png"
+  },
+  "high_contrast": {
+    "source": "benchmark_data/high_contrast_source.png",
+    "reference": "benchmark_data/high_contrast_reference.png"
+  },
+  "faded_vintage": {
+    "source": "benchmark_data/faded_vintage_source.png",
+    "reference": "benchmark_data/faded_vintage_reference.png"
+  },
+  "cool_cinematic": {
+    "source": "benchmark_data/cool_cinematic_source.png",
+    "reference": "benchmark_data/cool_cinematic_reference.png"
+  },
+  "warm_cinematic": {
+    "source": "benchmark_data/warm_cinematic_source.png",
+    "reference": "benchmark_data/warm_cinematic_reference.png"
+  },
+  "monochrome": {
+    "source": "benchmark_data/monochrome_source.png",
+    "reference": "benchmark_data/monochrome_reference.png"
+  }
+}

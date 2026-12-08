@@ -1,0 +1,62 @@
+{
+  "method": "conditional-sot",
+  "seed": 42,
+  "chroma_strength": 0.55,
+  "luminance_strength": 0.1,
+  "n_tonal_regions": 8,
+  "n_projections": 256,
+  "lut_resolutions": [
+    33,
+    65
+  ],
+  "source_hash": "7a79508daa0beda12af0970436ad8cdd25a2ae5f513d0184805ff58a99994a66",
+  "reference_hash": "8365eb2361724793212e9a2038479c12e1eeeea2211aaa41ed054f0aa4857c7d",
+  "source_profile": {
+    "profile": null,
+    "profile_name": "sRGB (assumed)",
+    "assumed": true
+  },
+  "reference_profile": {
+    "profile": null,
+    "profile_name": "sRGB (assumed)",
+    "assumed": true
+  },
+  "diagnostics": {
+    "source_clipping": {
+      "out_of_range_fraction": 0.0,
+      "min_value": 0.0,
+      "max_value": 0.0
+    },
+    "transferred_clipping": {
+      "out_of_range_fraction": 0.0,
+      "min_value": 1.2882624484926268e-10,
+      "max_value": 1.288262888044461e-10
+    },
+    "gamut_violations": {
+      "violation_fraction": 0.0,
+      "n_violating": 0
+    }
+  },
+  "metrics": {
+    "delta_e_source_transferred": {
+      "mean": 2.3199966557878394e-10,
+      "p50": 2.3199966557878392e-10,
+      "p95": 2.3199966557878392e-10,
+      "max": 2.3199966557878392e-10
+    },
+    "neutral_drift": {
+      "n_neutral": 17915904,
+      "max_chroma": 1.977983254805706e-16
+    }
+  },
+  "lut_paths": [
+    "output/monochrome/look_33.cube",
+    "output/monochrome/look_65.cube"
+  ],
+  "preview_paths": {
+    "subtle": "output/monochrome/preview_subtle.png",
+    "balanced": "output/monochrome/preview_balanced.png",
+    "strong": "output/monochrome/preview_strong.png"
+  },
+  "timestamp": "2026-12-08T13:46:51.731490"
+}

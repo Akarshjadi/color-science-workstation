@@ -1,0 +1,36 @@
+# Image2Look Engine - Default Configuration
+
+algorithm:
+  method: conditional-sot
+  chroma_strength: 0.55
+  luminance_strength: 0.10
+  neutral_protection: true
+  gamut_compression: true
+
+conditional_sot:
+  tonal_regions: 8
+  projections: 256
+  iterations: 3
+  samples_per_region: 5000
+  seed: 42
+  extrapolation: bounded
+
+strengthen:
+  subtle: 0.35
+  balanced: 0.55
+  strong: 0.75
+
+lut:
+  resolutions: [33, 65]
+  format: cube
+  domain_min: 0.0
+  domain_max: 1.0
+
+colour_space:
+  source: rec709-gamma24
+  reference: auto
+  working: oklab
+
+preview:
+  output_format: png
+  contact_sheet: true

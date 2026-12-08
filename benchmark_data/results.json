@@ -1,0 +1,62 @@
+[
+  {
+    "name": "daylight",
+    "time_s": 13.2,
+    "mean_dE": 0.482,
+    "p95_dE": 0.63
+  },
+  {
+    "name": "warm_indoor",
+    "time_s": 12.9,
+    "mean_dE": 0.276,
+    "p95_dE": 0.499
+  },
+  {
+    "name": "night",
+    "time_s": 11.3,
+    "mean_dE": 0.108,
+    "p95_dE": 0.263
+  },
+  {
+    "name": "portrait",
+    "time_s": 13.1,
+    "mean_dE": 0.286,
+    "p95_dE": 0.542
+  },
+  {
+    "name": "mixed_lighting",
+    "time_s": 13.0,
+    "mean_dE": 0.295,
+    "p95_dE": 0.574
+  },
+  {
+    "name": "high_contrast",
+    "time_s": 12.8,
+    "mean_dE": 0.353,
+    "p95_dE": 0.609
+  },
+  {
+    "name": "faded_vintage",
+    "time_s": 13.3,
+    "mean_dE": 0.375,
+    "p95_dE": 0.618
+  },
+  {
+    "name": "cool_cinematic",
+    "time_s": 12.8,
+    "mean_dE": 0.334,
+    "p95_dE": 0.483
+  },
+  {
+    "name": "warm_cinematic",
+    "time_s": 12.9,
+    "mean_dE": 0.288,
+    "p95_dE": 0.562
+  },
+  {
+    "name": "monochrome",
+    "time_s": 30.3,
+    "mean_dE": 0.0,
+    "p95_dE": 0.0
+  }
+]
