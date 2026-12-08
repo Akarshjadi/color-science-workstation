@@ -1,0 +1,342 @@
+{
+  "metadata": {
+    "recipe_name": "Soft_Airy_Pastel_Coastal_C0121",
+    "resolve_version_target": "DaVinci Resolve 19+",
+    "colour_management": {
+      "working_color_space": "DaVinci Wide Gamut",
+      "working_gamma": "DaVinci Intermediate",
+      "output_color_space": "Rec.709",
+      "output_gamma": "Gamma 2.4",
+      "export_tag_recommendation": "Rec.709-A"
+    },
+    "source_assumptions": {
+      "clip_name": "C0121.MP4",
+      "input_color_space_default": "Rec.709 (or Sony S-Gamut3.Cine if native S-Log3)",
+      "input_gamma_default": "Gamma 2.4 (or Sony S-Log3 if native Log)",
+      "notes": "Assessed from QuickTime preview still; verify actual camera metadata in 01_CST_IN before applying."
+    },
+    "reference_summary": {
+      "aesthetic": "Soft & Airy Pastel Coastal",
+      "target_black_floor_ire": "8-12",
+      "target_skin_ire": "60-70",
+      "target_highlight_ceiling_ire": "90-92",
+      "palette": "Muted sage-teal ocean, creamy warm-ivory sand/sky, luminous peachy skin, desaturated blues"
+    }
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "label": "01_CST_IN",
+      "type": "Serial",
+      "inputs": ["Source"],
+      "purpose": "Normalize source footage into DaVinci Wide Gamut / Intermediate working space.",
+      "controls": [
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Input Color Space",
+          "value": "Match native C0121.MP4 (e.g., Sony S-Gamut3.Cine or Rec.709)",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Input Gamma",
+          "value": "Match native C0121.MP4 (e.g., Sony S-Log3 or Gamma 2.4)",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Output Color Space",
+          "value": "DaVinci Wide Gamut",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Output Gamma",
+          "value": "DaVinci Intermediate",
+          "units": "enum",
+          "confidence": "High"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "label": "02_EXP_BAL",
+      "type": "Serial",
+      "inputs": [1],
+      "purpose": "Lift overall midtone exposure and warm out the cool overcast cast.",
+      "controls": [
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Offset Master",
+          "value": 0.04,
+          "units": "Resolve Offset scale",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Gamma Y",
+          "value": 0.03,
+          "units": "Resolve Gamma Y scale",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Temp",
+          "value": 200,
+          "units": "Resolve Temp slider",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Tint",
+          "value": 4,
+          "units": "Resolve Tint slider",
+          "confidence": "Medium"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "label": "03_TONE_CURVE",
+      "type": "Serial",
+      "inputs": [2],
+      "purpose": "Establish low-contrast pastel architecture with milky toe (8-12 IRE) and creamy sky shoulder (90-92 IRE).",
+      "controls": [
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Contrast",
+          "value": 0.86,
+          "units": "Resolve Contrast (1.00 = neutral)",
+          "confidence": "High"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Pivot",
+          "value": 0.42,
+          "units": "Resolve Pivot (0.435 = neutral)",
+          "confidence": "High"
+        },
+        {
+          "tool": "Custom Curves (Y Only)",
+          "parameter": "Black Point (X=0.00)",
+          "value": 0.045,
+          "units": "Normalized Y (0.0-1.0)",
+          "confidence": "High"
+        },
+        {
+          "tool": "Custom Curves (Y Only)",
+          "parameter": "Midtone Point (X=0.50)",
+          "value": 0.53,
+          "units": "Normalized Y (0.0-1.0)",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Custom Curves (Y Only)",
+          "parameter": "White Point (X=1.00)",
+          "value": 0.93,
+          "units": "Normalized Y (0.0-1.0)",
+          "confidence": "High"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "label": "04_HUE_PASTEL",
+      "type": "Serial",
+      "inputs": [3],
+      "purpose": "Shift ocean water to muted sage-teal, lighten sand to ivory, and desaturate blue denim.",
+      "controls": [
+        {
+          "tool": "Hue vs Hue",
+          "parameter": "Cyan/Blue toward Green",
+          "value": 0.05,
+          "units": "Normalized curve delta",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Hue vs Sat",
+          "parameter": "Blue",
+          "value": -0.30,
+          "units": "Normalized curve delta",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Hue vs Sat",
+          "parameter": "Cyan",
+          "value": -0.22,
+          "units": "Normalized curve delta",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Hue vs Sat",
+          "parameter": "Yellow",
+          "value": -0.15,
+          "units": "Normalized curve delta",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Hue vs Lum",
+          "parameter": "Cyan/Blue",
+          "value": 0.10,
+          "units": "Normalized curve delta",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "Hue vs Lum",
+          "parameter": "Yellow",
+          "value": 0.06,
+          "units": "Normalized curve delta",
+          "confidence": "Medium-High"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "label": "05_SKIN_PROTECT",
+      "type": "Serial",
+      "inputs": [4],
+      "purpose": "Anchor couple's skin tones at 60-70 IRE on the vectorscope skin line with natural warmth.",
+      "controls": [
+        {
+          "tool": "Qualifier (HSL)",
+          "parameter": "Blur Radius / Denoise",
+          "value": "Blur: 20, Denoise: 8",
+          "units": "Resolve Qualifier scale",
+          "confidence": "Medium"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Gamma Y",
+          "value": 0.025,
+          "units": "Resolve Gamma Y scale",
+          "confidence": "Medium"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Hue",
+          "value": 50.8,
+          "units": "Resolve Hue (50.0 = neutral)",
+          "confidence": "Medium"
+        },
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Sat",
+          "value": 53.0,
+          "units": "Resolve Sat (50.0 = neutral)",
+          "confidence": "Medium"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "label": "06_SPLIT_LUMA",
+      "type": "Serial",
+      "inputs": [5],
+      "purpose": "Add warm-ivory highlight bias and roll off saturation at shadow/highlight extremes.",
+      "controls": [
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Gain RGB",
+          "value": "R: +0.010, G: +0.005, B: -0.010",
+          "units": "Resolve Gain RGB delta",
+          "confidence": "High"
+        },
+        {
+          "tool": "Luma vs Sat",
+          "parameter": "Shadows (0-15 IRE)",
+          "value": 0.45,
+          "units": "Normalized saturation multiplier",
+          "confidence": "High"
+        },
+        {
+          "tool": "Luma vs Sat",
+          "parameter": "Highlights (82-100 IRE)",
+          "value": 0.40,
+          "units": "Normalized saturation multiplier",
+          "confidence": "High"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "label": "07_OPTICAL_SOFT",
+      "type": "Serial",
+      "inputs": [6],
+      "purpose": "Soften digital micro-contrast and add subtle coastal highlight bloom.",
+      "controls": [
+        {
+          "tool": "Primaries Color Wheels",
+          "parameter": "Midtone Detail",
+          "value": -20.0,
+          "units": "Resolve Midtone Detail (-100 to +100)",
+          "confidence": "Medium-High"
+        },
+        {
+          "tool": "OFX: Glow (or Dehancer Pro Bloom)",
+          "parameter": "Bloom / Glow",
+          "value": "Resolve Glow: Threshold 0.75, Spread 0.35, Global Blend 0.15 | Dehancer Bloom: Impact 20%, Highlights 0.75, Spread 40",
+          "units": "Plugin-specific",
+          "confidence": "Medium-High"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "label": "08_CST_OUT",
+      "type": "Serial",
+      "inputs": [7],
+      "purpose": "Transform DaVinci Wide Gamut / Intermediate to display-referred Rec.709 with luminance mapping.",
+      "controls": [
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Input Color Space",
+          "value": "DaVinci Wide Gamut",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Input Gamma",
+          "value": "DaVinci Intermediate",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Output Color Space",
+          "value": "Rec.709",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Output Gamma",
+          "value": "Gamma 2.4",
+          "units": "enum",
+          "confidence": "High"
+        },
+        {
+          "tool": "OFX: Color Space Transform",
+          "parameter": "Tone Mapping / Sat Compression",
+          "value": "DaVinci / Enabled",
+          "units": "enum/bool",
+          "confidence": "High"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    { "from": "Source", "to": 1 },
+    { "from": 1, "to": 2 },
+    { "from": 2, "to": 3 },
+    { "from": 3, "to": 4 },
+    { "from": 4, "to": 5 },
+    { "from": 5, "to": 6 },
+    { "from": 6, "to": 7 },
+    { "from": 7, "to": 8 },
+    { "from": 8, "to": "Output" }
+  ]
+}

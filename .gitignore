@@ -1,0 +1,29 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# ---- ML model weights (local only, not shippable) ----
+*.safetensors
+*.mlpath
+models/
+/tmp/
+
+# ---- Runtime outputs & logs (regenerable, keep repo lean) ----
+runs/
+output/
+logs/
+resolve_output/
+benchmark_data/v2_results.json
+input/
+
+# ---- OS / editor ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
